@@ -1,0 +1,5 @@
+Django>=5.2,<5.3
+qrcode>=8,<9
+stripe>=12,<16
+psycopg[binary]>=3.2,<4
+tzdata

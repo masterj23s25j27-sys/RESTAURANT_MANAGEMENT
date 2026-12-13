@@ -1,0 +1,19 @@
+{% extends 'restaurant/base.html' %}{% load static %}
+{% block title %}{{ rules.name }} · {{ restaurant_name }}{% endblock %}
+{% block content %}
+<div class="pagehead"><a href="{% url 'games' %}">All games</a><h1>{{ rules.name }}</h1><p>{{ rules.description }}</p></div>
+<section class="panel narrow" data-room data-state="{% url 'game_state' room.code %}" data-join="{% url 'game_join' room.code %}" data-move="{% url 'game_move' room.code %}" data-kind="{{ room.kind }}" data-width="{{ rules.width }}">
+    <div data-invite hidden>
+        <label for="invite-link">Invite a second player</label>
+        <p>Send this link to someone who can reach the restaurant app.</p>
+        <div class="actions room-invite"><input id="invite-link" readonly><button class="secondary" type="button" data-copy>Copy link</button></div>
+    </div>
+    <form data-join-form hidden>{% csrf_token %}<button type="submit">Join as Player 2</button></form>
+    <p data-game-status role="status">Loading game…</p>
+    <p data-game-error role="alert" hidden></p>
+    <div data-game-board aria-label="{{ rules.name }} board"></div>
+    <form method="post" action="{% url 'game_create' room.kind %}" data-play-again hidden>{% csrf_token %}<button type="submit">Create a rematch room</button></form>
+</section>
+<noscript><p>Enable JavaScript to play multiplayer games.</p></noscript>
+<script defer src="{% static 'restaurant/multiplayer.js' %}"></script>
+{% endblock %}

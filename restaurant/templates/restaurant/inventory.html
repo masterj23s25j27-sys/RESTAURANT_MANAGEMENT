@@ -1,0 +1,7 @@
+{% extends 'restaurant/base.html' %}
+{% block content %}{% include 'restaurant/staff_nav.html' %}<div class="pagehead"><h1>Inventory</h1><a class="button secondary" href="{% url 'admin:restaurant_ingredient_add' %}">Add ingredient</a></div>
+{% if ingredient %}<section class="panel narrow"><h2>Adjust {{ ingredient.name }}</h2><p>Use positive quantities for deliveries and negative quantities for usage or waste.</p><form method="post">{% csrf_token %}{{ form.as_p }}<button>Save adjustment</button></form></section>{% endif %}
+<section class="panel scroll"><table><thead><tr><th>Ingredient</th><th>On hand</th><th>Reorder level</th><th></th></tr></thead><tbody>
+{% for item in ingredients %}<tr><td>{{ item.name }} {% if item.stock <= item.reorder_level %}<span class="pill">Low</span>{% endif %}</td><td>{{ item.stock }} {{ item.unit }}</td><td>{{ item.reorder_level }}</td><td><a href="{% url 'adjust' item.pk %}">Adjust stock</a></td></tr>{% empty %}<tr><td colspan="4">No ingredients yet.</td></tr>{% endfor %}
+</tbody></table></section><h2>Recent stock movements</h2><section class="panel scroll"><table><thead><tr><th>Time</th><th>Ingredient</th><th>Change</th><th>Reason</th><th>Staff</th></tr></thead><tbody>
+{% for move in movements %}<tr><td>{{ move.created|date:"j M, H:i" }}</td><td>{{ move.ingredient }}</td><td>{{ move.delta }}</td><td>{{ move.reason }}</td><td>{{ move.staff|default:"System" }}</td></tr>{% empty %}<tr><td colspan="5">No stock movements yet.</td></tr>{% endfor %}</tbody></table></section>{% endblock %}

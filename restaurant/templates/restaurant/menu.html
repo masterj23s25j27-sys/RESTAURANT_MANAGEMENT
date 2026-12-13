@@ -1,0 +1,31 @@
+{% extends 'restaurant/base.html' %}
+{% block content %}
+<section class="hero"><div><p class="eyebrow">{% if table %}Dine in · {{ table.name }}{% else %}Online ordering · Pickup{% endif %}</p>
+<h1>{% if table %}Your table menu{% else %}Good food.<br>Ready when you are.{% endif %}</h1>
+<p>{% if table %}Order right from your seat. We’ll bring it to your table.{% else %}Order ahead for pickup or reserve a table for your next visit.{% endif %}</p></div>
+<div class="hero-art" aria-hidden="true">✳</div></section>
+{% if table %}<div class="actions"><form method="post" action="{% url 'service' table.code %}">{% csrf_token %}<button class="secondary" name="kind" value="server">Call a server</button></form><a class="button secondary" href="{% url 'games' %}">Play while you wait</a></div>
+{% else %}<button type="button" class="secondary" data-share hidden>Share menu</button>{% endif %}
+<form method="post" class="menu-layout" data-cart data-currency="{{ currency }}">{% csrf_token %}<input type="hidden" name="submission" value="{{ submission }}">
+<section><h2>Explore the menu</h2>
+{% if dishes %}<div class="panel menu-filters" data-filters hidden>
+{% if "Kerala" in regions %}<div class="menu-filter-shortcut"><button class="secondary" type="button" data-kerala-filter>Explore Kerala dishes</button></div>{% endif %}
+<label>Find a dish<input type="search" placeholder="Try chai, dosa or biryani" data-menu-search></label>
+<label>State or territory<select data-menu-region><option value="">All regions</option>{% for region in regions %}<option>{{ region }}</option>{% endfor %}</select></label>
+<label>Category<select data-menu-category><option value="">All categories</option>{% for category in categories %}<option>{{ category }}</option>{% endfor %}</select></label>
+<label>Diet<select data-menu-diet><option value="">All diets</option><option value="nonveg-all">All non-vegetarian</option>{% for value, label in diet_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+<p data-menu-results role="status"></p></div>{% endif %}
+{% regroup dishes by category as groups %}{% for group in groups %}<section data-menu-group><h3 class="category">{{ group.grouper }}</h3>
+<div class="dish-grid">{% for dish in group.list %}<article class="panel dish" data-menu-dish data-region="{{ dish.region }}" data-category="{{ dish.category.name }}" data-diet="{{ dish.diet }}">
+{% if dish.photo %}<div class="dish-photo" data-photo="{{ dish.photo }}" role="img" aria-label="Illustrative image of {{ dish.name }}"></div>{% endif %}
+<div>{% if dish.region %}<p class="dish-meta">{{ dish.region }} · {{ dish.get_diet_display }}</p>{% endif %}<h4>{{ dish.name }}</h4><p>{{ dish.description }}</p></div>
+<div class="dish-bottom"><strong>{{ currency }} {{ dish.price }}</strong>
+<div class="stepper"><button type="button" data-step="-1" aria-label="Remove one {{ dish.name }}">−</button>
+<input aria-label="Quantity for {{ dish.name }}" name="dish_{{ dish.pk }}" type="number" min="0" max="20" value="{{ dish.selected }}" data-price="{{ dish.price|floatformat:'2u' }}">
+<button type="button" data-step="1" aria-label="Add one {{ dish.name }}">+</button></div></div></article>{% endfor %}</div></section>
+{% empty %}<p class="panel">The menu is being prepared. Please check back soon.</p>{% endfor %}</section>
+<aside class="panel cart"><h2>Your order</h2><div class="total"><span data-count>0 items</span><strong data-total>{{ currency }} 0.00</strong></div>
+{% if dishes %}{% if not table %}<p>Enter your name and phone for pickup.</p>{% endif %}{{ form.as_p }}
+<label for="method">Payment</label><select id="method" name="method"><option value="counter">Pay at restaurant</option>{% if payment_enabled %}<option value="online">Pay online</option>{% endif %}</select><button class="wide" type="submit">Place order</button>{% endif %}</aside>
+</form>
+{% endblock %}

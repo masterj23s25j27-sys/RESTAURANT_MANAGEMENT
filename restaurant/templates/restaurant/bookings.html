@@ -1,0 +1,6 @@
+{% extends 'restaurant/base.html' %}
+{% block content %}{% include 'restaurant/staff_nav.html' %}<div class="pagehead"><h1>Bookings</h1></div><div class="dish-grid">
+{% for booking in bookings %}<article class="panel"><span class="pill">{{ booking.get_status_display }}</span><h2>{{ booking.name }}</h2><p>{{ booking.phone }} · {{ booking.guests }} guests</p><p>{{ booking.starts|date:"j M Y, H:i" }}{% if booking.table %} · {{ booking.table }}{% endif %}</p>
+{% if booking.status == 'pending' or booking.status == 'confirmed' %}<form class="actions" method="post" action="{% url 'booking_action' booking.pk %}">{% csrf_token %}
+{% if booking.status == 'pending' %}<label>Assign table <select name="table"><option value="">Select</option>{% for table in tables %}{% if table.seats >= booking.guests %}<option value="{{ table.pk }}">{{ table }} ({{ table.seats }})</option>{% endif %}{% endfor %}</select></label><button name="action" value="confirm">Confirm</button>{% else %}<button name="action" value="complete">Complete</button>{% endif %}
+<button class="secondary" name="action" value="cancel">Cancel</button></form>{% endif %}</article>{% empty %}<p class="panel">No bookings yet.</p>{% endfor %}</div>{% endblock %}

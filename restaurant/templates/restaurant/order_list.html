@@ -1,0 +1,12 @@
+<div class="dish-grid">{% for order in orders %}<article class="panel"><div class="line"><div><strong>#{{ order.number }} · {{ order.table|default:"Pickup" }}</strong><br>{{ order.created|time:"H:i" }}</div><span class="pill">{{ order.get_status_display }}</span></div>
+{% if order.name %}<p>{{ order.name }} · {{ order.phone }}</p>{% endif %}{% if order.notes %}<p>{{ order.notes }}</p>{% endif %}
+<ul>{% for line in order.lines.all %}<li>{{ line.quantity }} × {{ line.dish_name }}</li>{% endfor %}</ul>
+<p>{{ order.currency|upper }} {{ order.total }} · {% if order.paid_at %}Paid{% else %}Unpaid{% endif %}</p>
+<div class="actions"><a class="button secondary" href="{% url 'receipt' order.code %}">Bill</a>
+<form method="post" action="{% url 'order_action' order.pk %}" class="actions">{% csrf_token %}
+<input type="hidden" name="status" value="{{ order.status }}">
+{% if request.resolver_match.url_name == 'orders' %}<input type="hidden" name="from" value="orders">{% endif %}
+{% if order.status != 'canceled' %}
+{% if order.status != 'served' %}{% if order.paid_at or order.method == 'counter' %}<button name="action" value="advance">{% if order.status == 'new' %}Start preparing{% elif order.status == 'cooking' %}Mark ready{% else %}Complete{% endif %}</button>{% endif %}{% endif %}
+{% if order.method == 'counter' and not order.paid_at %}<button class="secondary" name="action" value="paid">Record payment</button>{% if order.status == 'new' %}<button class="secondary" name="action" value="cancel">Cancel</button>{% endif %}{% endif %}
+{% endif %}</form></div></article>{% empty %}<p class="panel">No orders to show.</p>{% endfor %}</div>

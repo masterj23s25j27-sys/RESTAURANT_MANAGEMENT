@@ -1,0 +1,2 @@
+{% extends 'restaurant/base.html' %}
+{% block content %}<section class="panel narrow qr print-sheet"><p class="eyebrow">{{ restaurant_name }}</p><h1>{{ table }}</h1><div>{{ svg|safe }}</div><h2>Scan to order</h2><p>Open your camera and point it at the QR code.</p><p class="qr-url">{{ target }}</p><button class="no-print" data-print>Print table QR</button></section>{% endblock %}

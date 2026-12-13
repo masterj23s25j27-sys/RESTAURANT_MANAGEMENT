@@ -1,0 +1,8 @@
+{% extends 'restaurant/base.html' %}
+{% block content %}<section class="panel narrow print-sheet"><p class="eyebrow">{{ restaurant_name }}</p><h1>Bill #{{ order.number }}</h1>
+<p>{{ order.created|date:"j M Y, H:i" }} · {{ order.table|default:"Pickup" }}</p>
+<p>{% if order.status == 'canceled' %}Canceled{% elif order.paid_at %}Paid{% else %}Payment due{% endif %}</p>
+<table><thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th>Amount</th></tr></thead><tbody>
+{% for line in order.lines.all %}<tr><td>{{ line.dish_name }}</td><td>{{ line.quantity }}</td><td>{{ line.price }}</td><td>{{ line.amount }}</td></tr>{% endfor %}</tbody></table>
+<div class="total"><strong>Total</strong><strong>{{ order.currency|upper }} {{ order.total }}</strong></div>
+<button class="no-print" data-print>Print bill</button></section>{% endblock %}

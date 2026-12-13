@@ -1,0 +1,12 @@
+{% extends 'restaurant/base.html' %}
+{% block content %}<div class="pagehead"><p class="eyebrow">{% if order.table %}{{ order.table }}{% else %}Pickup{% endif %}</p><h1>Order #{{ order.number }}</h1></div>
+<div class="menu-layout"><section class="panel"><p class="eyebrow">Kitchen status</p><h2 data-status-url="{% url 'order_status' order.code %}" aria-live="polite">{{ order.get_status_display }}</h2>
+{% if order.status == 'canceled' %}<p>This order was canceled.</p>{% elif order.paid_at %}<p data-payment>Paid</p>{% else %}<p data-payment>Payment pending</p>{% endif %}
+{% if payment_enabled and order.method == 'online' and not order.paid_at and order.status == 'new' %}
+<form method="post" action="{% url 'pay' order.code %}" data-pay-form>{% csrf_token %}<button>Open online checkout</button></form>{% endif %}
+<div class="actions"><a class="button secondary" href="{% url 'receipt' order.code %}">View bill</a><a class="button secondary" href="{% url 'games' %}">Play games</a>
+{% if order.table.active %}<a class="button secondary" href="{% url 'table' order.table.code %}">Order more</a>{% elif not order.table %}<a class="button secondary" href="{% url 'menu' %}">Order more</a>{% endif %}</div>
+{% if order.table.active %}<h3>Need something?</h3><form method="post" class="actions" action="{% url 'service' order.table.code %}">{% csrf_token %}
+<input type="hidden" name="order" value="{{ order.code }}">{% for kind, label in service_kinds %}<button class="secondary" name="kind" value="{{ kind }}">{{ label }}</button>{% endfor %}</form>{% endif %}</section>
+<aside class="panel"><h2>Order summary</h2>{% for line in order.lines.all %}<div class="line"><span>{{ line.quantity }} × {{ line.dish_name }}</span><span>{{ line.amount }}</span></div>{% endfor %}
+<div class="total"><strong>Total</strong><strong>{{ order.currency|upper }} {{ order.total }}</strong></div></aside></div>{% endblock %}

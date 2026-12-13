@@ -1,0 +1,31 @@
+from django.urls import path
+from . import game_views, views
+
+urlpatterns = [
+    path("", views.menu, name="menu"),
+    path("table/<uuid:code>/", views.menu, name="table"),
+    path("table/<uuid:code>/service/", views.service, name="service"),
+    path("orders/<uuid:code>/", views.order_detail, name="order"),
+    path("orders/<uuid:code>/status/", views.order_status, name="order_status"),
+    path("orders/<uuid:code>/receipt/", views.receipt, name="receipt"),
+    path("orders/<uuid:code>/pay/", views.pay, name="pay"),
+    path("payments/webhook/", views.webhook, name="webhook"),
+    path("book/", views.booking, name="booking"),
+    path("book/<uuid:code>/", views.booking, name="booking_detail"),
+    path("games/", views.games, name="games"),
+    path("games/new/<slug:kind>/", game_views.create, name="game_create"),
+    path("games/room/<uuid:code>/", game_views.room_page, name="game_room"),
+    path("games/room/<uuid:code>/state/", game_views.state, name="game_state"),
+    path("games/room/<uuid:code>/join/", game_views.join, name="game_join"),
+    path("games/room/<uuid:code>/move/", game_views.move, name="game_move"),
+    path("staff/", views.dashboard, name="dashboard"),
+    path("staff/orders/", views.orders, name="orders"),
+    path("staff/orders/<int:pk>/", views.order_action, name="order_action"),
+    path("staff/service/<int:pk>/resolve/", views.resolve, name="resolve"),
+    path("staff/inventory/", views.inventory, name="inventory"),
+    path("staff/inventory/<int:pk>/", views.inventory, name="adjust"),
+    path("staff/bookings/", views.bookings, name="bookings"),
+    path("staff/bookings/<int:pk>/", views.booking_action, name="booking_action"),
+    path("staff/tables/", views.tables, name="tables"),
+    path("staff/tables/<uuid:code>/qr/", views.table_qr, name="table_qr"),
+]

@@ -1,0 +1,3 @@
+{% extends 'restaurant/base.html' %}
+{% block content %}{% include 'restaurant/staff_nav.html' %}<div class="pagehead"><h1>Table QR codes</h1><a class="button secondary" href="{% url 'admin:restaurant_table_add' %}">Add table</a></div>
+<div class="dish-grid">{% for table in tables %}<section class="panel"><h2>{{ table }}</h2><p>{{ table.seats }} seats · {% if table.active %}Active{% else %}Inactive{% endif %}</p>{% if table.active %}<a class="button" href="{% url 'table_qr' table.code %}">View printable QR</a>{% endif %}</section>{% empty %}<p class="panel">Add a table to generate its QR code.</p>{% endfor %}</div>{% endblock %}

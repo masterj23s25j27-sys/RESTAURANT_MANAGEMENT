@@ -1,0 +1,6 @@
+{% extends 'restaurant/base.html' %}
+{% block content %}<div class="pagehead"><p class="eyebrow">Reservations</p><h1>{% if booking %}Booking request{% else %}Book a table{% endif %}</h1></div>
+<section class="panel narrow">{% if booking %}<h2>{{ booking.get_status_display }}</h2><p>{{ booking.guests }} guests · {{ booking.starts|date:"j M Y, H:i" }}</p>
+{% if booking.status == 'pending' %}<p>Keep this page to check when the restaurant confirms your booking.</p>{% endif %}
+{% else %}<p>Choose an arrival time in the restaurant’s local time. The team will confirm your request.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Request a booking</button></form>{% endif %}</section>{% endblock %}

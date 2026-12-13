@@ -1,0 +1,12 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>{% block title %}{{ restaurant_name }}{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'restaurant/style.css' %}"><script defer src="{% static 'restaurant/app.js' %}"></script></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="wrap nav">
+<a class="brand" href="{% url 'menu' %}"><span aria-hidden="true">✳</span> {{ restaurant_name }}</a>
+<nav aria-label="Main"><a href="{% url 'menu' %}">Menu</a><a href="{% url 'booking' %}">Book a table</a><a href="{% url 'games' %}">Games</a><a href="{% url 'dashboard' %}">Staff</a></nav>
+</div></header>
+<main class="wrap" id="main">{% for message in messages %}<div class="notice {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
+{% block content %}{% endblock %}</main>
+<footer class="wrap"><span>✳ {{ restaurant_name }}</span><div>{% for network, link in social_links.items %}<a href="{{ link }}" rel="noreferrer">{{ network }}</a>{% endfor %}</div></footer>
+</body></html>

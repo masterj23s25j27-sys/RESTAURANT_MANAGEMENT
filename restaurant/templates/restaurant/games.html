@@ -1,0 +1,10 @@
+{% extends 'restaurant/base.html' %}
+{% block content %}<div class="pagehead"><p class="eyebrow">While you wait</p><h1>Table games</h1><p>Play in your browser on the restaurant network.</p></div>
+<h2>Play with a friend</h2>
+<div class="dish-grid games">{% for kind, rules in games.items %}<section class="panel">
+<h3>{{ rules.name }}</h3><p>{{ rules.description }}</p>
+<form method="post" action="{% url 'game_create' kind %}">{% csrf_token %}<button type="submit">Create room</button></form>
+</section>{% endfor %}</div>
+<h2>Play solo</h2>
+<div class="dish-grid games"><section class="panel"><h2>Memory match</h2><p>Turn over two cards at a time and find all six pairs.</p><div class="memory" data-memory></div><p data-memory-status aria-live="polite"></p><button data-memory-reset>Shuffle cards</button></section>
+<section class="panel"><h2>Tap the target</h2><p>Hit as many targets as you can in 20 seconds.</p><div class="tap" data-tap></div><p data-tap-status aria-live="polite">Ready to play</p><button data-tap-start>Start game</button></section></div>{% endblock %}
